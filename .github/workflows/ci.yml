@@ -1,0 +1,47 @@
+name: CI y despliegue
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  api:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - run: pip install -e ".[servidor,pruebas]"
+      - run: python -X utf8 -m cerrojo
+      - run: pytest
+      - run: ruff check . && ruff format --check . && mypy --strict cerrojo
+        shell: bash
+
+  pagina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run armar
+        working-directory: web
+      - run: npx playwright install --with-deps chromium firefox webkit && npm test
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with: { path: sitio }
+
+  publicar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, pagina]
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.sitio.outputs.page_url }}' }
+    steps:
+      - id: sitio
+        uses: actions/deploy-pages@v4
