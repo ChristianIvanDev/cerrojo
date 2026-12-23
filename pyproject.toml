@@ -1,0 +1,40 @@
+[project]
+name = "cerrojo"
+version = "0.1.0"
+description = "Laboratorio de seguridad de APIs: diez fallas del OWASP API Top 10, con su ataque, su arreglo y sus pruebas."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Christian Ivan Espinoza Gaytan" }]
+dependencies = ["fastapi>=0.121,<1"]
+
+[project.optional-dependencies]
+servidor = ["uvicorn>=0.35"]
+pruebas = ["pytest>=8", "ruff", "mypy"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["cerrojo*"]
+
+[tool.setuptools.package-data]
+cerrojo = ["py.typed"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"pruebas/*" = ["S"]
+# La consulta armada con texto es parte de la falla que se enseña.
+"cerrojo/riesgos/r03_propiedades.py" = ["S608"]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+filterwarnings = ["error"]

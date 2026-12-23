@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+build/
+node_modules/
+sitio/
+test-results/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
