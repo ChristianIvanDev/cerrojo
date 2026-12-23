@@ -1,12 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// Firefox avisa de una instrucción vieja en el WebAssembly de Pyodide. No depende de este código.
+const AVISO_DE_PYODIDE = "The WebAssembly exception handling 'try' instruction is deprecated";
 const fallas = new WeakMap();
 test.beforeEach(async ({ page, baseURL }) => {
   const lista = [];
   fallas.set(page, lista);
   page.on('pageerror', (e) => lista.push(String(e)));
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && lista.push(m.text()));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !m.text().includes(AVISO_DE_PYODIDE) && lista.push(m.text()));
   page.on('request', (r) => new URL(r.url()).origin !== new URL(baseURL).origin && lista.push(`Salió a ${r.url()}`));
 });
 test.afterEach(({ page }) => expect(fallas.get(page)).toEqual([]));
