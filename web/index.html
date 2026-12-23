@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Cerrojo: ataca una API y ciérrala</title>
+<meta name="description" content="Las diez fallas del OWASP API Security Top 10 en una API de práctica. Atácalas, pon el arreglo y comprueba que ya no se puede.">
+<meta property="og:title" content="Cerrojo: ataca una API y ciérrala">
+<meta property="og:description" content="Diez fallas de seguridad con su ataque, su arreglo y sus pruebas. La API corre en tu navegador.">
+<meta property="og:image" content="https://christianivandev.github.io/cerrojo/og.png">
+<meta property="og:url" content="https://christianivandev.github.io/cerrojo/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="./"><img src="favicon.svg" alt="" width="36" height="36">Cerrojo</a>
+  <a href="https://github.com/ChristianIvanDev/cerrojo">Ver el código</a>
+</header>
+
+<main>
+  <section class="inicio">
+    <h1>Ataca esta API. Después, ciérrala.</h1>
+    <p>Es una paquetería inventada con las diez fallas de seguridad más importantes en una API, según OWASP. Corre completa en tu navegador: lo que rompas aquí no le afecta a nadie.</p>
+    <p id="estado" class="estado" role="status">Encendiendo la API…</p>
+  </section>
+
+  <div class="taller">
+    <section class="tablero" aria-labelledby="titulo-tablero">
+      <div class="tablero-cabeza">
+        <h2 id="titulo-tablero">Cerrojos</h2>
+        <p id="cuenta"></p>
+      </div>
+      <ol id="lista"></ol>
+      <div class="tablero-pie">
+        <button type="button" id="todos" class="principal" disabled>Lanzar los diez ataques</button>
+        <button type="button" id="alternar">Cerrar todos</button>
+      </div>
+      <p id="resumen" class="resumen" role="status"></p>
+    </section>
+
+    <article class="riesgo" id="riesgo" aria-labelledby="titulo-riesgo" tabindex="-1">
+      <p class="norma"><a id="norma" target="_blank" rel="noopener"></a></p>
+      <h2 id="titulo-riesgo"></h2>
+      <p id="historia" class="historia"></p>
+
+      <div class="consola">
+        <div class="consola-cabeza">
+          <label for="peticion">Petición</label>
+          <button type="button" id="restaurar" class="enlace" hidden>Volver a la original</button>
+        </div>
+        <textarea id="peticion" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="4000" aria-describedby="ayuda"></textarea>
+        <p id="ayuda">Puedes cambiarla. <code>{{ana}}</code>, <code>{{beto}}</code> y <code>{{carla}}</code> son sus sesiones, y <code>{{falso}}</code> es un pase sin firma.</p>
+        <div class="acciones">
+          <button type="button" id="atacar" class="principal" disabled>Atacar</button>
+          <button type="button" id="uso" disabled>Probar el uso normal</button>
+        </div>
+      </div>
+      <div id="resultado" role="status"></div>
+
+      <section aria-labelledby="titulo-arreglo">
+        <h3 id="titulo-arreglo">Qué cambia</h3>
+        <p id="arreglo"></p>
+        <div class="codigos">
+          <figure><figcaption>Abierto</figcaption><pre id="abierto" tabindex="0" role="region" aria-label="Código abierto"></pre></figure>
+          <figure><figcaption>Cerrado</figcaption><pre id="cerrado" tabindex="0" role="region" aria-label="Código cerrado"></pre></figure>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <p>Hecho por <a href="https://christianivandev.github.io/">Christian Ivan Espinoza Gaytan</a>. OWASP no patrocina ni avala este proyecto.</p>
+  <button type="button" id="ver-descargo" class="enlace">Condiciones de uso</button>
+</footer>
+
+<dialog id="descargo" aria-labelledby="descargo-titulo">
+  <h2 id="descargo-titulo">Antes de usar Cerrojo</h2>
+  <ul>
+    <li>Es para <strong>aprender y practicar</strong>. Probar estos ataques en un sistema ajeno sin permiso puede ser delito.</li>
+    <li>La paquetería, las personas y las contraseñas son inventadas. Nada de lo que escribes sale de tu navegador.</li>
+    <li>Cada arreglo cierra el caso que se muestra. No es una auditoría y no garantiza que otra API sea segura.</li>
+    <li>El contenido puede tener errores y se ofrece sin garantía. Quien lo usa responde por lo que haga con él.</li>
+  </ul>
+  <label class="acepto"><input type="checkbox" id="acepto"> Entiendo y solo atacaré sistemas míos o con permiso</label>
+  <button type="button" id="continuar" class="principal" disabled>Aceptar y continuar</button>
+</dialog>
+<noscript>Cerrojo necesita JavaScript para correr la API en tu navegador.</noscript>
+</body>
+</html>
