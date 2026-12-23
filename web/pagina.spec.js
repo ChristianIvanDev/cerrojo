@@ -30,9 +30,27 @@ test('pide aceptar las condiciones y lo recuerda', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Aceptar y continuar' })).toBeDisabled();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Aceptar y continuar' }).click();
+  await expect(page.locator('#estado')).toHaveText('La API está encendida.', { timeout: 40_000 });
   await page.reload();
+  await expect(page.locator('#estado')).toHaveText('La API está encendida.', { timeout: 40_000 });
   await expect(page.locator('#titulo-riesgo')).not.toBeEmpty();
   await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('si se corta una descarga lo dice y se puede reintentar', async ({ context }) => {
+  await Promise.all(['pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide.mjs', 'fastapi', 'cerrojo.zip'].map(async (archivo) => {
+    const page = await context.newPage();
+    let corte = true;
+    await page.route((u) => u.pathname.includes(archivo), (r) => (corte ? r.abort() : r.continue()));
+    await page.goto('./');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Aceptar y continuar' }).click();
+    await expect(page.locator('#estado'), archivo).toContainText('No se pudo encender la API', { timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Atacar', exact: true })).toBeDisabled();
+    corte = false;
+    await page.getByRole('button', { name: 'Intentar de nuevo' }).click();
+    await expect(page.locator('#estado'), archivo).toHaveText('La API está encendida.', { timeout: 40_000 });
+  }));
 });
 
 test('atacar, cerrar y volver a atacar', async ({ page }) => {

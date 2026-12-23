@@ -1,14 +1,18 @@
 // Python y la API corren aquí, aparte de la página, para que nunca se congele.
 const base = new URL('./', import.meta.url);
 
+const bajar = async (ruta) => {
+  const r = await fetch(new URL(ruta, base));
+  if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
+  return r.arrayBuffer();
+};
+
 const listo = (async () => {
-  const { loadPyodide } = await import(new URL('py/pyodide.mjs', base).href);
+  // Si este archivo falla, loadPyodide se queda esperando sin avisar. Se baja antes y queda en la caché del navegador.
+  const [{ loadPyodide }] = await Promise.all([import(new URL('py/pyodide.mjs', base).href), bajar('py/pyodide.asm.wasm')]);
   const py = await loadPyodide({ indexURL: new URL('py/', base).href, packageBaseUrl: new URL('py/', base).href });
   const [codigo] = await Promise.all([
-    fetch(new URL('cerrojo.zip', base)).then((r) => {
-      if (!r.ok) throw new Error(`cerrojo.zip: ${r.status}`);
-      return r.arrayBuffer();
-    }),
+    bajar('cerrojo.zip'),
     py.loadPackage('fastapi', { messageCallback() {} }),
   ]);
   py.unpackArchive(codigo, 'zip', { extractDir: '/codigo' });
@@ -31,6 +35,9 @@ atender
 })();
 
 listo.then(() => postMessage({ listo: true }), (e) => postMessage({ fallo: String(e) }));
+
+// Lo que Pyodide deje sin atender antes de encender también cuenta como falla.
+addEventListener('unhandledrejection', (e) => postMessage({ fallo: String(e.reason) }));
 
 onmessage = async ({ data }) => {
   try {
